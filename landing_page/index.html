@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LeetCoach MCP — AI-Powered LeetCode Coach Server</title>
+  <meta
+    name="description"
+    content="An AI-powered LeetCode coach exposed as a Model Context Protocol (MCP) server. Local-first SQLite, adaptive problem recommendations, streak tracking, and role-based prep plans."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,700;125,800&family=Instrument+Serif:ital@1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Sticky Top Navigation -->
+  <header class="site-header">
+    <div class="header-left">
+      <a href="#hero" class="brand-tile" aria-label="LeetCoach MCP Home">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M5 4V20H19" stroke="#f5f7fa" stroke-width="2.4" stroke-linecap="square" />
+          <path d="M11 8L17 8M11 13H15" stroke="#60a5fa" stroke-width="2.2" stroke-linecap="square" />
+        </svg>
+      </a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="#hero" class="nav-link">Home</a>
+        <a href="#tools" class="nav-link">MCP Tools</a>
+        <a href="#lineup" class="nav-link">Lineup</a>
+        <a href="#principles" class="nav-link">Principles</a>
+        <a href="#clients" class="nav-link">Clients</a>
+      </nav>
+    </div>
+
+    <div class="header-right">
+      <a href="#clients" class="header-pill">stdio · HTTP</a>
+      <a href="#start" class="header-cta">Quick Start ↗</a>
+    </div>
+  </header>
+
+  <!-- Right-Edge Calibrated Scroll Ruler -->
+  <aside class="scroll-ruler" aria-hidden="true">
+    <div class="ruler-ticks" id="ruler-ticks">
+      <div class="ruler-tick major">0</div>
+      <div class="ruler-tick">5</div>
+      <div class="ruler-tick major">10</div>
+      <div class="ruler-tick">15</div>
+      <div class="ruler-tick major">20</div>
+      <div class="ruler-tick">25</div>
+      <div class="ruler-tick major">30</div>
+      <div class="ruler-tick">35</div>
+      <div class="ruler-tick major">40</div>
+      <div class="ruler-thumb" id="ruler-thumb"></div>
+    </div>
+  </aside>
+
+  <!-- Bottom-Right Section Jump Navigation -->
+  <nav class="jump-nav" aria-label="Section jump links">
+    <a href="#hero" class="jump-link active" data-section="hero">LEETCOACH</a>
+    <a href="#tools" class="jump-link" data-section="tools">MCP TOOLS</a>
+    <a href="#lineup" class="jump-link" data-section="lineup">LINEUP</a>
+    <a href="#principles" class="jump-link" data-section="principles">PRINCIPLES</a>
+    <a href="#clients" class="jump-link" data-section="clients">CLIENT SETUP</a>
+    <a href="#start" class="jump-link" data-section="start">GET STARTED</a>
+  </nav>
+
+  <!-- Hero Section -->
+  <section id="hero" class="hero-section">
+    <canvas id="orbital-canvas" aria-hidden="true"></canvas>
+    <div class="hero-vignette" aria-hidden="true"></div>
+
+    <div class="hero-content">
+      <div class="wordmark-halo">
+        <div class="wordmark" aria-label="LEETCOACH">
+          <svg class="wm-glyph" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+            <rect x="2" y="2" width="36" height="36" stroke="rgba(255,255,255,0.28)" stroke-width="1.5" />
+            <path d="M12 10V28H29" stroke="#f5f7fa" stroke-width="4.2" stroke-linecap="square" />
+            <rect x="21" y="11" width="7" height="7" fill="#60a5fa" />
+          </svg>
+          <span class="wm-letter" style="--i:0">L</span>
+          <span class="wm-letter" style="--i:1">E</span>
+          <span class="wm-letter" style="--i:2">E</span>
+          <span class="wm-letter" style="--i:3">T</span>
+          <span class="wm-letter" style="--i:4">C</span>
+          <span class="wm-letter" style="--i:5">O</span>
+          <span class="wm-letter" style="--i:6">A</span>
+          <span class="wm-letter" style="--i:7">C</span>
+          <span class="wm-letter" style="--i:8">H</span>
+        </div>
+      </div>
+
+      <h1 class="hero-h1" data-reveal style="--delay: 260ms">
+        Precision coding interview prep.
+      </h1>
+      <p class="hero-sub" data-reveal style="--delay: 360ms">
+        An AI-powered LeetCode coach exposed as a Model Context Protocol server.
+        Recommend problems weighted by your weak topics, log attempts, analyze
+        accuracy, and generate role-specific prep plans — 100% locally.
+      </p>
+
+      <div class="cta-row" data-reveal style="--delay: 460ms">
+        <div class="split-cta">
+          <button type="button" class="btn-primary" id="copy-install-hero">
+            <span>Install MCP Server</span>
+            <span style="opacity:0.6">v1.0.0</span>
+          </button>
+          <button
+            type="button"
+            class="btn-split-toggle"
+            id="split-toggle"
+            aria-label="Other install options"
+            aria-expanded="false"
+          >
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+              <path d="M2.5 4.5L6 8L9.5 4.5" stroke="currentColor" stroke-width="1.6" />
+            </svg>
+          </button>
+          <div class="split-menu" id="split-menu">
+            <button type="button" class="split-menu-item" data-cmd='pip install -e ".[dev]"'>
+              <span>Local Editable Install</span>
+              <span>pip install -e ".[dev]"</span>
+            </button>
+            <button type="button" class="split-menu-item" data-cmd="python scripts/seed_catalog.py --limit 100">
+              <span>Seed SQLite Catalog</span>
+              <span>python scripts/seed_catalog.py</span>
+            </button>
+            <button type="button" class="split-menu-item" data-cmd="LEETCOACH_TRANSPORT=http LEETCOACH_PORT=8000 leetcode-coach">
+              <span>Run Streamable HTTP</span>
+              <span>LEETCOACH_TRANSPORT=http</span>
+            </button>
+          </div>
+        </div>
+
+        <a href="#lineup" class="btn-secondary">Explore 4 MCP Tools</a>
+      </div>
+
+      <div class="hero-sublinks" data-reveal style="--delay: 540ms">
+        <span>Python 3.11+ · Local SQLite (<code>data/leetcode.db</code>)</span>
+        <a href="#clients">Claude Desktop · Claude Code · Cursor · VS Code</a>
+      </div>
+    </div>
+
+    <div class="hero-meta-strip">
+      <div class="hero-meta-item">
+        <span style="color:var(--c-sqlite)">●</span> Local-First SQLite
+      </div>
+      <div class="hero-meta-item">
+        <span style="color:var(--c-recommend)">●</span> Zero API Keys Required
+      </div>
+      <div class="hero-meta-item">
+        <span style="color:var(--c-log)">●</span> stdio &amp; Streamable HTTP
+      </div>
+      <div class="hero-meta-item">
+        <span style="color:var(--c-plan)">●</span> MIT Open Source
+      </div>
+    </div>
+  </section>
+
+  <!-- Structural Rail Container -->
+  <main class="rail-container">
+
+    <!-- Section 01: MCP Tools Overview -->
+    <section id="tools" class="section-block">
+      <div class="draw-rule" data-draw-rule>
+        <span class="tick-left"></span>
+        <span class="tick-right"></span>
+      </div>
+
+      <div class="sticky-eyebrow">
+        <span class="hud-label text-ink-strong">01 / MCP Tools</span>
+        <span class="hud-label text-faint">Four tools · Local SQLite · Pure Python</span>
+      </div>
+
+      <div class="section-pad">
+        <h2 class="section-h2" data-reveal>
+          Four tools. One <span class="text-accent">coach.</span>
+        </h2>
+        <p class="section-lead" data-reveal style="--delay: 80ms">
+          Problem recommendation, attempt logging, performance analytics, and spaced-repetition
+          prep plans. Everything runs locally against a single SQLite file seeded once from
+          LeetCode's public GraphQL endpoint — no accounts, no cloud round-trips at query time.
+        </p>
+
+        <!-- Quick-Copy CLI Strip -->
+        <div class="cli-strip" data-reveal style="--delay: 140ms">
+          <div class="cli-label">Quick Seed</div>
+          <div class="cli-cmd">
+            <code id="cli-command-text">python -m venv .venv && source .venv/bin/activate && pip install -e ".[dev]"</code>
+            <button type="button" class="cli-copy-btn" data-copy-target="#cli-command-text">
+              Copy
+            </button>
+          </div>
+        </div>
+
+        <!-- 4-Tool Squircle Icon Strip -->
+        <nav class="tool-icon-strip" aria-label="MCP Tools">
+          <a href="#tool-recommend" class="tool-icon-tile" style="--tool-color: var(--c-recommend)" data-reveal>
+            <div class="squircle-icon">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <circle cx="12" cy="12" r="9" />
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 3v2M12 19v2M3 12h2M19 12h2" />
+              </svg>
+            </div>
+            <span class="tool-icon-name">recommend_problem</span>
+          </a>
+
+          <a href="#tool-log" class="tool-icon-tile" style="--tool-color: var(--c-log)" data-reveal style="--delay: 60ms">
+            <div class="squircle-icon">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M9 11l3 3L22 4" />
+                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+              </svg>
+            </div>
+            <span class="tool-icon-name">log_attempt</span>
+          </a>
+
+          <a href="#tool-analyze" class="tool-icon-tile" style="--tool-color: var(--c-analyze)" data-reveal style="--delay: 120ms">
+            <div class="squircle-icon">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M3 3v18h18" />
+                <path d="M7 15l4-4 4 3 5-7" />
+              </svg>
+            </div>
+            <span class="tool-icon-name">analyze_performance</span>
+          </a>
+
+          <a href="#tool-plan" class="tool-icon-tile" style="--tool-color: var(--c-plan)" data-reveal style="--delay: 180ms">
+            <div class="squircle-icon">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="3" y="4" width="18" height="18" rx="2" />
+                <path d="M16 2v4M8 2v4M3 10h18M8 14h4M8 18h8" />
+              </svg>
+            </div>
+            <span class="tool-icon-name">generate_prep_plan</span>
+          </a>
+        </nav>
+      </div>
+    </section>
+
+    <!-- Section 02: The Lineup -->
+    <section id="lineup" class="section-block">
+      <div class="draw-rule" data-draw-rule>
+        <span class="tick-left"></span>
+        <span class="tick-right"></span>
+      </div>
+
+      <div class="sticky-eyebrow">
+        <span class="hud-label text-ink-strong">02 / The lineup</span>
+        <span class="hud-label text-faint">Pick a tool to inspect</span>
+      </div>
+
+      <div class="hairline-grid two-col">
+        <!-- Tool 01 -->
+        <article id="tool-recommend" class="lineup-card" style="--tool-color: var(--c-recommend)" data-reveal>
+          <div class="card-accent-bar"></div>
+          <div class="card-header-row">
+            <span class="index-badge">01</span>
+            <span class="hud-label text-faint">Adaptive Selection</span>
+          </div>
+
+          <div class="preview-window">
+            <div class="preview-inner">
+              <div class="preview-topbar">
+                <div class="preview-dots"><span></span><span></span><span></span></div>
+                <span>mcp://leetcode-coach/recommend_problem</span>
+              </div>
+              <pre class="preview-code"><span class="k">{</span>
+  <span class="s">"recommendations"</span>: [
+    { <span class="k">"id"</span>: <span class="n">53</span>, <span class="k">"title"</span>: <span class="s">"Maximum Subarray"</span>, <span class="k">"diff"</span>: <span class="s">"Medium"</span>,
+      <span class="k">"rationale"</span>: <span class="s">"Targets weak topic: Dynamic Programming (42%)"</span> },
+    { <span class="k">"id"</span>: <span class="n">238</span>, <span class="k">"title"</span>: <span class="s">"Product of Array Except Self"</span>,
+      <span class="k">"rationale"</span>: <span class="s">"Matches topic=Array, exclude_solved=true"</span> }
+  ]
+<span class="k">}</span></pre>
+            </div>
+          </div>
+
+          <div class="card-squircle-overlap">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="4" />
+            </svg>
+          </div>
+
+          <h3 class="card-title">recommend_<span>problem</span></h3>
+          <p class="card-desc">
+            Recommends 1–10 problems weighted toward your persisted weak topics, with an
+            explicit rationale for every pick. Filter by topic, difficulty, or exclude solved.
+          </p>
+
+          <div class="pill-row">
+            <span class="mono-pill">topic</span>
+            <span class="mono-pill">difficulty</span>
+            <span class="mono-pill">exclude_solved</span>
+            <span class="mono-pill">count: 1–10</span>
+          </div>
+
+          <a href="#clients" class="card-explore">Try in playground ↗</a>
+        </article>
+
+        <!-- Tool 02 -->
+        <article id="tool-log" class="lineup-card" style="--tool-color: var(--c-log)" data-reveal style="--delay: 80ms">
+          <div class="card-accent-bar"></div>
+          <div class="card-header-row">
+            <span class="index-badge">02</span>
+            <span class="hud-label text-faint">Streak &amp; Telemetry</span>
+          </div>
+
+          <div class="preview-window">
+            <div class="preview-inner">
+              <div class="preview-topbar">
+                <div class="preview-dots"><span></span><span></span><span></span></div>
+                <span>mcp://leetcode-coach/log_attempt</span>
+              </div>
+              <pre class="preview-code"><span class="k">{</span>
+  <span class="s">"status"</span>: <span class="s">"recorded"</span>,
+  <span class="s">"problem_id"</span>: <span class="n">1</span>,
+  <span class="s">"outcome"</span>: <span class="s">"solved"</span>,
+  <span class="s">"time_taken_minutes"</span>: <span class="n">20</span>,
+  <span class="s">"current_streak_days"</span>: <span class="n">7</span>,
+  <span class="s">"notes"</span>: <span class="s">"HashMap O(n) single-pass"</span>
+<span class="k">}</span></pre>
+            </div>
+          </div>
+
+          <div class="card-squircle-overlap">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M9 11l3 3L22 4" />
+              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+            </svg>
+          </div>
+
+          <h3 class="card-title">log_<span>attempt</span></h3>
+          <p class="card-desc">
+            Records an attempt as solved, attempted, or skipped with optional timing in
+            minutes and study notes, automatically updating your daily streak in SQLite.
+          </p>
+
+          <div class="pill-row">
+            <span class="mono-pill">solved</span>
+            <span class="mono-pill">attempted</span>
+            <span class="mono-pill">skipped</span>
+            <span class="mono-pill">time_taken_minutes</span>
+          </div>
+
+          <a href="#clients" class="card-explore">Try in playground ↗</a>
+        </article>
+
+        <!-- Tool 03 -->
+        <article id="tool-analyze" class="lineup-card" style="--tool-color: var(--c-analyze)" data-reveal>
+          <div class="card-accent-bar"></div>
+          <div class="card-header-row">
+            <span class="index-badge">03</span>
+            <span class="hud-label text-faint">Weakness Detection</span>
+          </div>
+
+          <div class="preview-window">
+            <div class="preview-inner">
+              <div class="preview-topbar">
+                <div class="preview-dots"><span></span><span></span><span></span></div>
+                <span>mcp://leetcode-coach/analyze_performance</span>
+              </div>
+              <pre class="preview-code"><span class="k">{</span>
+  <span class="s">"window"</span>: <span class="s">"30d"</span>,
+  <span class="s">"solve_rate"</span>: <span class="n">0.74</span>,
+  <span class="s">"avg_minutes"</span>: <span class="n">24.5</span>,
+  <span class="s">"topic_accuracy"</span>: { <span class="s">"Array"</span>: <span class="n">0.88</span>, <span class="s">"Graph"</span>: <span class="n">0.41</span> },
+  <span class="s">"weak_topics_persisted"</span>: [<span class="s">"Graph"</span>, <span class="s">"DP"</span>]
+<span class="k">}</span></pre>
+            </div>
+          </div>
+
+          <div class="card-squircle-overlap">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M3 3v18h18" /><path d="M7 15l4-4 4 3 5-7" />
+            </svg>
+          </div>
+
+          <h3 class="card-title">analyze_<span>performance</span></h3>
+          <p class="card-desc">
+            Computes overall solve rate, per-topic accuracy, and timing across 7d, 30d, 90d,
+            or all-time windows, persisting recomputed weak topics for future recommendations.
+          </p>
+
+          <div class="pill-row">
+            <span class="mono-pill">7d</span>
+            <span class="mono-pill">30d</span>
+            <span class="mono-pill">90d</span>
+            <span class="mono-pill">all</span>
+          </div>
+
+          <a href="#clients" class="card-explore">Try in playground ↗</a>
+        </article>
+
+        <!-- Tool 04 -->
+        <article id="tool-plan" class="lineup-card" style="--tool-color: var(--c-plan)" data-reveal style="--delay: 80ms">
+          <div class="card-accent-bar"></div>
+          <div class="card-header-row">
+            <span class="index-badge">04</span>
+            <span class="hud-label text-faint">Spaced Repetition</span>
+          </div>
+
+          <div class="preview-window">
+            <div class="preview-inner">
+              <div class="preview-topbar">
+                <div class="preview-dots"><span></span><span></span><span></span></div>
+                <span>mcp://leetcode-coach/generate_prep_plan</span>
+              </div>
+              <pre class="preview-code"><span class="k">{</span>
+  <span class="s">"role"</span>: <span class="s">"backend"</span>, <span class="s">"weeks"</span>: <span class="n">4</span>, <span class="s">"hours_per_day"</span>: <span class="n">1.0</span>,
+  <span class="s">"schedule"</span>: [
+    { <span class="k">"day"</span>: <span class="n">1</span>, <span class="k">"focus"</span>: <span class="s">"Arrays &amp; Hashing"</span>, <span class="k">"problems"</span>: <span class="n">2</span> },
+    { <span class="k">"day"</span>: <span class="n">7</span>, <span class="k">"type"</span>: <span class="s">"spaced_repetition_review"</span> }
+  ]
+<span class="k">}</span></pre>
+            </div>
+          </div>
+
+          <div class="card-squircle-overlap">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <rect x="3" y="4" width="18" height="18" rx="2" />
+              <path d="M16 2v4M8 2v4M3 10h18" />
+            </svg>
+          </div>
+
+          <h3 class="card-title">generate_<span>prep_plan</span></h3>
+          <p class="card-desc">
+            Builds a structured day-by-day, multi-week study roadmap tailored to your target
+            engineering role with dedicated spaced-repetition review days.
+          </p>
+
+          <div class="pill-row">
+            <span class="mono-pill">general_swe</span>
+            <span class="mono-pill">backend</span>
+            <span class="mono-pill">frontend</span>
+            <span class="mono-pill">data_ml</span>
+            <span class="mono-pill">mobile</span>
+            <span class="mono-pill">devops</span>
+          </div>
+
+          <a href="#clients" class="card-explore">Try in playground ↗</a>
+        </article>
+      </div>
+    </section>
+
+    <!-- Section 03: Principles -->
+    <section id="principles" class="section-block">
+      <div class="draw-rule" data-draw-rule>
+        <span class="tick-left"></span>
+        <span class="tick-right"></span>
+      </div>
+
+      <div class="sticky-eyebrow">
+        <span class="hud-label text-ink-strong">03 / Principles</span>
+        <span class="hud-label text-faint">Engineered for focus</span>
+      </div>
+
+      <div class="section-pad">
+        <h2 class="section-h2" data-reveal>
+          Built the <span class="text-accent">local</span> way.
+        </h2>
+        <p class="section-lead" data-reveal style="--delay: 80ms">
+          Cleanly layered Python architecture: thin MCP tool handlers in <code>src/tools/</code>,
+          domain logic in <code>src/services/</code>, and SQLite persistence in <code>src/data/</code>.
+        </p>
+      </div>
+
+      <div class="principles-grid">
+        <div class="principle-cell" data-reveal>
+          <div class="principle-top">
+            <div class="principle-icon-box">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <ellipse cx="12" cy="5" rx="9" ry="3" />
+                <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" />
+                <path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3" />
+              </svg>
+            </div>
+            <span class="hud-label text-faint">01</span>
+          </div>
+          <h3 class="principle-title">Single-File SQLite</h3>
+          <p class="principle-body">
+            All problems, attempts, and user profiles live in <code>data/leetcode.db</code>.
+            No database daemon, no cloud sync, and zero network calls during tool execution.
+          </p>
+        </div>
+
+        <div class="principle-cell" data-reveal style="--delay: 60ms">
+          <div class="principle-top">
+            <div class="principle-icon-box">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              </svg>
+            </div>
+            <span class="hud-label text-faint">02</span>
+          </div>
+          <h3 class="principle-title">Zero API Keys</h3>
+          <p class="principle-body">
+            Runs on Python 3.11+ with <code>mcp&gt;=2.0.0</code> and <code>pydantic</code>.
+            Seed the catalog once from LeetCode's public GraphQL endpoint.
+          </p>
+        </div>
+
+        <div class="principle-cell" data-reveal style="--delay: 120ms">
+          <div class="principle-top">
+            <div class="principle-icon-box">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+              </svg>
+            </div>
+            <span class="hud-label text-faint">03</span>
+          </div>
+          <h3 class="principle-title">Weak-Topic Feedback Loop</h3>
+          <p class="principle-body">
+            <code>analyze_performance</code> recomputes and persists your weak topics so
+            <code>recommend_problem</code> continuously targets your biggest gaps.
+          </p>
+        </div>
+
+        <div class="principle-cell" data-reveal>
+          <div class="principle-top">
+            <div class="principle-icon-box">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="2" y="3" width="20" height="14" rx="2" />
+                <path d="M8 21h8M12 17v4" />
+              </svg>
+            </div>
+            <span class="hud-label text-faint">04</span>
+          </div>
+          <h3 class="principle-title">Every Desktop Client</h3>
+          <p class="principle-body">
+            Speaks standard <code>stdio</code> out of the box for Claude Desktop, Claude Code CLI,
+            Cursor, and VS Code (Copilot, Cline, Roo).
+          </p>
+        </div>
+
+        <div class="principle-cell" data-reveal style="--delay: 60ms">
+          <div class="principle-top">
+            <div class="principle-icon-box">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <circle cx="12" cy="12" r="10" />
+                <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+              </svg>
+            </div>
+            <span class="hud-label text-faint">05</span>
+          </div>
+          <h3 class="principle-title">Streamable HTTP Mode</h3>
+          <p class="principle-body">
+            Set <code>LEETCOACH_TRANSPORT=http</code> and tunnel via <code>ngrok</code> to connect
+            ChatGPT or Claude on the web to your local database.
+          </p>
+        </div>
+
+        <div class="principle-cell" data-reveal style="--delay: 120ms">
+          <div class="principle-top">
+            <div class="principle-icon-box">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <polyline points="16 18 22 12 16 6" />
+                <polyline points="8 6 2 12 8 18" />
+              </svg>
+            </div>
+            <span class="hud-label text-faint">06</span>
+          </div>
+          <h3 class="principle-title">Tested &amp; Typed</h3>
+          <p class="principle-body">
+            Verified with <code>pytest</code> against an in-memory SQLite database and linted with
+            <code>ruff</code>. Zero configuration required to start.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 04: Client Setup & Interactive Prompt Playground -->
+    <section id="clients" class="section-block">
+      <div class="draw-rule" data-draw-rule>
+        <span class="tick-left"></span>
+        <span class="tick-right"></span>
+      </div>
+
+      <div class="sticky-eyebrow">
+        <span class="hud-label text-ink-strong">04 / Client Setup</span>
+        <span class="hud-label text-faint">Connect in 30 seconds</span>
+      </div>
+
+      <div class="sunken-panel">
+        <span class="hud-label text-accent" style="display:block; margin-bottom:12px" data-reveal>
+          Universal MCP Transport
+        </span>
+        <h2 class="section-h2" data-reveal style="--delay: 60ms">
+          Works where you <span class="font-serif-italic" style="color:var(--ink-strong)">think and code.</span>
+        </h2>
+        <p class="section-lead" data-reveal style="--delay: 120ms">
+          Switch between client configurations or test how natural-language prompts map directly
+          to LeetCoach MCP tool calls.
+        </p>
+
+        <div class="playground-grid" data-reveal style="--delay: 160ms">
+          <!-- Left: Client Config Switcher -->
+          <div class="playground-pane">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="hud-label text-ink-strong">Client Configuration</span>
+              <button type="button" class="cli-copy-btn" data-copy-target="#client-config-code">
+                Copy
+              </button>
+            </div>
+
+            <div class="tab-strip" role="tablist" aria-label="MCP Client">
+              <button type="button" class="tab-btn active" data-client="claude-desktop">Claude Desktop</button>
+              <button type="button" class="tab-btn" data-client="claude-code">Claude Code</button>
+              <button type="button" class="tab-btn" data-client="cursor">Cursor</button>
+              <button type="button" class="tab-btn" data-client="vscode">VS Code</button>
+              <button type="button" class="tab-btn" data-client="http">Web / ngrok</button>
+            </div>
+
+            <pre class="code-box"><code id="client-config-code"></code></pre>
+          </div>
+
+          <!-- Right: Interactive Prompt Simulator -->
+          <div class="playground-pane">
+            <span class="hud-label text-ink-strong">Example Prompts → MCP Calls</span>
+
+            <div class="prompt-btn-list" id="prompt-list">
+              <button type="button" class="prompt-btn active" data-prompt="0">
+                "Recommend a medium array problem I haven't solved."
+              </button>
+              <button type="button" class="prompt-btn" data-prompt="1">
+                "I solved problem 1 in 20 minutes, log it."
+              </button>
+              <button type="button" class="prompt-btn" data-prompt="2">
+                "How am I doing over the last 30 days? What are my weak topics?"
+              </button>
+              <button type="button" class="prompt-btn" data-prompt="3">
+                "Build me a 4-week backend interview prep plan, 1 hour a day."
+              </button>
+            </div>
+
+            <pre class="code-box"><code id="prompt-output-code"></code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Final CTA -->
+    <section id="start" class="final-cta">
+      <span class="hud-label text-accent" style="margin-bottom:14px" data-reveal>
+        MIT License · Python 3.11+
+      </span>
+      <h2 class="section-h2" data-reveal style="--delay: 60ms">
+        Train smarter <span class="text-accent">with AI.</span>
+      </h2>
+      <p class="section-lead" style="margin: 0 auto 28px;" data-reveal style="--delay: 120ms">
+        Clone the repository, seed your local SQLite catalog, and connect your favorite MCP
+        client in under a minute.
+      </p>
+      <div class="cta-row" data-reveal style="--delay: 180ms">
+        <button type="button" class="btn-primary" id="copy-quickstart-final">
+          Copy Clone &amp; Install Command
+        </button>
+        <a href="#lineup" class="btn-secondary">Review 4 MCP Tools</a>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+      <div class="footer-col">
+        <div style="display:flex; align-items:center; gap:10px; margin-bottom:4px;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M5 4V20H19" stroke="#f5f7fa" stroke-width="2.4" stroke-linecap="square" />
+            <path d="M11 8L17 8M11 13H15" stroke="#60a5fa" stroke-width="2.2" stroke-linecap="square" />
+          </svg>
+          <span class="font-display" style="font-weight:700; color:var(--ink-strong); letter-spacing:0.04em;">
+            LEETCOACH MCP
+          </span>
+        </div>
+        <p style="font-size:0.875rem; color:var(--muted); max-width:280px;">
+          AI-powered LeetCode coach exposed as a local-first Model Context Protocol server.
+        </p>
+      </div>
+
+      <div class="footer-col">
+        <h4>MCP Tools</h4>
+        <a href="#tool-recommend">recommend_problem</a>
+        <a href="#tool-log">log_attempt</a>
+        <a href="#tool-analyze">analyze_performance</a>
+        <a href="#tool-plan">generate_prep_plan</a>
+      </div>
+
+      <div class="footer-col">
+        <h4>Clients</h4>
+        <a href="#clients">Claude Desktop</a>
+        <a href="#clients">Claude Code CLI</a>
+        <a href="#clients">Cursor</a>
+        <a href="#clients">VS Code</a>
+      </div>
+
+      <div class="footer-col">
+        <h4>Architecture</h4>
+        <a href="#principles">src/server.py</a>
+        <a href="#principles">src/tools/</a>
+        <a href="#principles">src/services/</a>
+        <a href="#principles">src/data/schema.sql</a>
+      </div>
+
+      <div class="footer-col">
+        <h4>Transport</h4>
+        <a href="#clients">stdio (default)</a>
+        <a href="#clients">Streamable HTTP</a>
+        <a href="#clients">ngrok Tunnel</a>
+        <a href="#tools">Catalog Seeder</a>
+      </div>
+    </footer>
+
+    <div class="footer-bottom">
+      <span>© 2026 LeetCoach MCP · Local-first &amp; MIT Licensed</span>
+      <span>data/leetcode.db · Python 3.11+ · mcp&gt;=2.0.0</span>
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
